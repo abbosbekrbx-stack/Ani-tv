@@ -38,20 +38,16 @@ def _item(a) -> dict:
 
 
 async def index(request: web.Request) -> web.Response:
-    path = os.path.join(BASE, "static", "index.html")
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            html = f.read()
-    except FileNotFoundError:
-        return web.Response(text="index.html topilmadi: " + path, status=404)
-    return web.Response(text=html, content_type="text/html", charset="utf-8")
-
-async def api_config(request: web.Request) -> web.Response:
-    return web.json_response({
-        "brand": BRAND,
-        "bot": BOT_USERNAME,
-        "channel": "https://t.me/" + PUBLIC_CHANNEL.lstrip("@"),
-    })
+    for p in (
+        os.path.join(BASE, "static", "index.html"),
+        os.path.join(BASE, "index.html"),
+        os.path.join(BASE, "static", "static", "index.html"),
+    ):
+        if os.path.exists(p):
+            with open(p, "r", encoding="utf-8") as f:
+                return web.Response(text=f.read(), content_type="text/html", charset="utf-8")
+    files = ", ".join(sorted(os.listdir(BASE)))
+    return web.Response(text="index.html topilmadi. Papkada: " + files, status=404)
 
 
 async def api_animes(request: web.Request) -> web.Response:
