@@ -41,13 +41,20 @@ async def index(request: web.Request) -> web.Response:
     for p in (
         os.path.join(BASE, "static", "index.html"),
         os.path.join(BASE, "index.html"),
-        os.path.join(BASE, "static", "static", "index.html"),
     ):
         if os.path.exists(p):
             with open(p, "r", encoding="utf-8") as f:
                 return web.Response(text=f.read(), content_type="text/html", charset="utf-8")
     files = ", ".join(sorted(os.listdir(BASE)))
     return web.Response(text="index.html topilmadi. Papkada: " + files, status=404)
+
+
+async def api_config(request: web.Request) -> web.Response:
+    return web.json_response({
+        "brand": BRAND,
+        "bot": BOT_USERNAME,
+        "channel": "https://t.me/" + PUBLIC_CHANNEL.lstrip("@"),
+    })
 
 
 async def api_animes(request: web.Request) -> web.Response:
