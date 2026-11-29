@@ -37,9 +37,14 @@ def _item(a) -> dict:
     }
 
 
-async def index(request: web.Request) -> web.StreamResponse:
-    return web.FileResponse(os.path.join(BASE, "static", "index.html"))
-
+async def index(request: web.Request) -> web.Response:
+    path = os.path.join(BASE, "static", "index.html")
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            html = f.read()
+    except FileNotFoundError:
+        return web.Response(text="index.html topilmadi: " + path, status=404)
+    return web.Response(text=html, content_type="text/html", charset="utf-8")
 
 async def api_config(request: web.Request) -> web.Response:
     return web.json_response({
